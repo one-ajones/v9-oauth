@@ -105,15 +105,24 @@
     var host = "";
     try { host = new URL(d.redirect_uri).hostname; } catch (e) { host = ""; }
     var expected = EXPECTED_REDIRECT_HOSTS.some(function (h) { return host === h || host.endsWith("." + h); });
+    var local = /^(127\.0\.0\.1|localhost|\[::1\])$/.test(host);
     if (expected) status("Check the details, then approve or deny.");
+    else if (local) status("This request returns to an app on this computer (for example the ChatGPT/Codex desktop app). Approve only if you just started its sign-in.", true);
     else status("Warning: this request does not return to ChatGPT. Deny it unless you started it yourself.", true);
     show("consent");
   }
 
+  // https everywhere, except native apps' loopback callbacks (RFC 8252 section 7.3),
+  // e.g. the Codex/ChatGPT desktop MCP client's http://127.0.0.1:<port>/callback.
+  function isAllowedRedirect(url) {
+    var u;
+    try { u = new URL(url); } catch (e) { return false; }
+    if (u.protocol === "https:") return true;
+    return u.protocol === "http:" && (u.hostname === "127.0.0.1" || u.hostname === "[::1]" || u.hostname === "localhost");
+  }
+
   async function finish(url) {
-    var safe = false;
-    try { safe = new URL(url).protocol === "https:"; } catch (e) { safe = false; }
-    if (!safe) return fail("Refusing redirect", { message: "redirect is not https" });
+    if (!isAllowedRedirect(url)) return fail("Refusing redirect", { message: "redirect is not https or a local app callback" });
     status("Returning to the app…");
     await client.auth.signOut({ scope: "local" });
     window.location.assign(url);
