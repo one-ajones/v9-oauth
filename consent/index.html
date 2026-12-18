@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://ogiafjgjulbheoivgcnd.supabase.co; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>Project V9 · Authorize connector</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app" hidden>
+  <h1>Project V9</h1>
+  <p id="status" role="status" aria-live="polite">Loading…</p>
+
+  <section id="signin" hidden>
+    <h2>Sign in</h2>
+    <label>Email <input id="email" type="email" autocomplete="username" required></label>
+    <label>Password <input id="password" type="password" autocomplete="current-password" required></label>
+    <button id="signin-btn" type="button">Sign in</button>
+  </section>
+
+  <section id="mfa-enroll" hidden>
+    <h2>Set up two-factor authentication</h2>
+    <p>Scan this code with an authenticator app, then enter the 6-digit code it shows.</p>
+    <img id="qr" alt="Authenticator QR code" width="200" height="200">
+    <p class="small">Or enter this key by hand: <code id="secret"></code></p>
+    <label>Code <input id="enroll-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+    <button id="enroll-btn" type="button">Verify and enable</button>
+  </section>
+
+  <section id="mfa-challenge" hidden>
+    <h2>Two-factor code</h2>
+    <label>Code <input id="challenge-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+    <button id="challenge-btn" type="button">Verify</button>
+  </section>
+
+  <section id="consent" hidden>
+    <h2>Connect <span id="client-name"></span>?</h2>
+    <dl>
+      <dt>Signed in as</dt><dd id="who"></dd>
+      <dt>Returns to</dt><dd id="redirect-uri"></dd>
+      <dt>Requested scope</dt><dd id="scope"></dd>
+    </dl>
+    <p class="small">Only approve if you just started connecting this app in ChatGPT and the return address is on chatgpt.com or openai.com.</p>
+    <div class="row">
+      <button id="approve-btn" type="button">Approve</button>
+      <button id="deny-btn" type="button" class="secondary">Deny</button>
+    </div>
+  </section>
+
+  <section id="account" hidden>
+    <h2>Account ready</h2>
+    <p>Signed in as <span id="account-who"></span> with two-factor authentication enabled. You can close this page.</p>
+    <button id="signout-btn" type="button" class="secondary">Sign out</button>
+  </section>
+</main>
+<noscript>This page needs JavaScript.</noscript>
+<script src="vendor/supabase-js-2.120.1.umd.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
